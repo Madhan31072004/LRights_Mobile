@@ -24,23 +24,30 @@ def get_db() -> Database:
     if _db is not None:
         return _db
     global _client
-    try:
-        logger.info("Attempting to connect to MongoDB: %s", _mask_uri(MONGODB_URI))
-        _client = MongoClient(MONGODB_URI, serverSelectionTimeoutMS=5000)
-        _db = _client[DB_NAME]
-        logger.info("MongoDB Connection Initialized (Atlas)")
-        return _db
-    except Exception as atlas_err:
-        logger.warning("MongoDB Atlas failed, trying local: %s", atlas_err)
+    if MONGODB_URI:
         try:
-            _client = MongoClient(MONGODB_LOCAL_URI, serverSelectionTimeoutMS=3000)
-            _client.admin.command("ping")
+            logger.info("Attempting to connect to MongoDB: %s", _mask_uri(MONGODB_URI))
+            client = MongoClient(MONGODB_URI, serverSelectionTimeoutMS=5000)
+            client.admin.command("ping")
+            _client = client
             _db = _client[DB_NAME]
-            logger.info("Local MongoDB Connected")
+            logger.info("MongoDB Connection Initialized (Atlas)")
             return _db
-        except Exception as local_err:
-            logger.error("All MongoDB connections failed: %s, %s", atlas_err, local_err)
-            raise
+        except Exception as atlas_err:
+            logger.warning("MongoDB Atlas failed, trying local: %s", atlas_err)
+    else:
+        atlas_err = ValueError("MONGODB_URI is empty")
+
+    try:
+        client = MongoClient(MONGODB_LOCAL_URI, serverSelectionTimeoutMS=3000)
+        client.admin.command("ping")
+        _client = client
+        _db = _client[DB_NAME]
+        logger.info("Local MongoDB Connected")
+        return _db
+    except Exception as local_err:
+        logger.error("All MongoDB connections failed: %s, %s", atlas_err, local_err)
+        raise
 
 
 def close_db() -> None:

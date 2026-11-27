@@ -78,7 +78,8 @@ const LoginScreen = ({ navigation }) => {
   };
 
   const handleSubmit = async () => {
-    if (!form.email || !form.password) {
+    const trimmedEmail = form.email.trim();
+    if (!trimmedEmail || !form.password) {
       setError(t('auth.fillAllFields', { defaultValue: 'Please fill in all fields' }));
       return;
     }
@@ -86,7 +87,7 @@ const LoginScreen = ({ navigation }) => {
     setLoading(true);
     setError('');
     try {
-      const res = await loginUser(form);
+      const res = await loginUser({ ...form, email: trimmedEmail });
       if (res.token) {
         await login(res.token);
       }

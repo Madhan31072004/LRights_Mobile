@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { StyleSheet, View, Text, Pressable, Dimensions, Animated as RNAnimated, Platform, ScrollView } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import Animated, { FadeInUp, FadeInDown, ZoomIn, useSharedValue, useAnimatedStyle, withSpring, withRepeat, withTiming, interpolate, Extrapolate, runOnJS } from 'react-native-reanimated';
+import Animated, { FadeInUp, FadeInDown, ZoomIn, useSharedValue, useAnimatedStyle, withRepeat, withTiming, withDelay, interpolate, runOnJS } from 'react-native-reanimated';
 import { ShieldCheck, ArrowRight, Bot, Scale, ShieldAlert, Sparkles, Globe } from 'lucide-react-native';
 import { useUser } from '../contexts/UserContext';
 import { t } from '../utils/translation';
@@ -32,6 +32,30 @@ const SLIDES = [
     bg: ['#064e3b', '#065f46']
   }
 ];
+
+const isWeb = Platform.OS === 'web';
+
+const FloatingIcon = React.memo(({ Icon, top, left, delay }) => {
+  const float = useSharedValue(0);
+  useEffect(() => {
+    float.value = withDelay(
+      delay,
+      withRepeat(withTiming(1, { duration: 2500 }), -1, true)
+    );
+  }, [delay, float]);
+  const style = useAnimatedStyle(() => ({
+    transform: [{ translateY: interpolate(float.value, [0, 1], [0, -16]) }],
+    opacity: interpolate(float.value, [0, 1], [0.1, 0.28])
+  }));
+  return (
+    <Animated.View
+      style={[styles.floatingIcon, { top, left }, style]}
+      pointerEvents="none"
+    >
+      <Icon size={24} color="white" />
+    </Animated.View>
+  );
+});
 
 const WelcomeScreen = ({ navigation }) => {
   const [activeSlide, setActiveSlide] = useState(0);
@@ -70,23 +94,6 @@ const WelcomeScreen = ({ navigation }) => {
     transform: [{ scale: interpolate(fadeAnim.value, [0, 1], [0.95, 1]) }]
   }));
 
-  const FloatingIcon = ({ Icon, top, left, delay }) => {
-    const float = useSharedValue(0);
-    useEffect(() => { float.value = withRepeat(withTiming(1, { duration: 2000 + delay, delay }), -1, true); }, []);
-    const style = useAnimatedStyle(() => ({
-        transform: [{ translateY: interpolate(float.value, [0, 1], [0, -20]) }],
-        opacity: interpolate(float.value, [0, 1], [0.1, 0.3])
-    }));
-    return (
-        <Animated.View 
-            style={[styles.floatingIcon, { top, left }, style]}
-            pointerEvents="none"
-        >
-            <Icon size={24} color="white" />
-        </Animated.View>
-    );
-  };
-
   const currentSlide = SLIDES[activeSlide];
 
   return (
@@ -108,8 +115,8 @@ const WelcomeScreen = ({ navigation }) => {
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
-        {Platform.OS === 'web' && (
-          <Animated.View entering={FadeInDown.delay(800)} style={styles.apkBanner}>
+        {isWeb && (
+          <Animated.View style={styles.apkBanner}>
               <View style={styles.apkBannerContent}>
                   <View style={styles.apkIconBox}>
                       <ShieldCheck size={20} color="#10b981" />
@@ -134,14 +141,14 @@ const WelcomeScreen = ({ navigation }) => {
           </Animated.View>
         )}
         <View style={styles.content}>
-          <Animated.View key={activeSlide} entering={ZoomIn.duration(600)} style={styles.cardContainer}>
+          <Animated.View key={activeSlide} entering={isWeb ? undefined : ZoomIn.duration(600)} style={styles.cardContainer}>
               <LinearGradient colors={['rgba(255,255,255,0.15)', 'rgba(255,255,255,0.05)']} style={styles.glassCard}>
                   <View style={[styles.iconBox, { backgroundColor: currentSlide.color + '20', borderColor: currentSlide.color + '40' }]}>
                       <currentSlide.icon size={50} color={currentSlide.color} />
-                      <Animated.View entering={ZoomIn.delay(300)} style={[styles.iconGlow, { backgroundColor: currentSlide.color }]} />
+                      <Animated.View entering={isWeb ? undefined : ZoomIn.delay(300)} style={[styles.iconGlow, { backgroundColor: currentSlide.color }]} />
                   </View>
   
-                  <Animated.View entering={FadeInUp.delay(200)} style={styles.textColumn}>
+                  <Animated.View entering={isWeb ? undefined : FadeInUp.delay(200)} style={styles.textColumn}>
                       <Text style={styles.brand}>{t('app_name').toUpperCase()}</Text>
                       <Text style={styles.title}>{t(currentSlide.titleKey)}</Text>
                       <Text style={styles.description}>{t(currentSlide.descKey)}</Text>
@@ -163,7 +170,7 @@ const WelcomeScreen = ({ navigation }) => {
                   ))}
               </View>
   
-              <Animated.View entering={FadeInDown.delay(400)} style={styles.buttonRow}>
+              <Animated.View entering={isWeb ? undefined : FadeInDown.delay(400)} style={styles.buttonRow}>
                   <Pressable 
                       style={({ pressed }) => [styles.primaryBtn, pressed && { opacity: 0.8 }]} 
                       onPress={nextSlide}
@@ -211,8 +218,8 @@ const styles = StyleSheet.create({
   container: { flex: 1 },
   background: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 },
   floatingIcon: { position: 'absolute', opacity: 0.2 },
-  content: { paddingHorizontal: 30, justifyContent: 'space-between', paddingVertical: height * 0.05 },
-  scrollContent: { flexGrow: 1, minHeight: height },
+  content: { flex: 1, paddingHorizontal: 30, justifyContent: 'space-between', paddingVertical: isWeb ? 30 : height * 0.05 },
+  scrollContent: { flexGrow: 1, minHeight: isWeb ? '100%' : height },
   cardContainer: { flex: 1, justifyContent: 'center' },
   glassCard: { padding: 30, borderRadius: 40, borderWidth: 1, borderColor: 'rgba(255,255,255,0.2)', alignItems: 'center' },
   iconBox: { width: 100, height: 100, borderRadius: 35, justifyContent: 'center', alignItems: 'center', borderWidth: 2, marginBottom: 30, position: 'relative' },

@@ -82,6 +82,16 @@ const SignupScreen = ({ navigation }) => {
   };
 
   const handleSignup = async () => {
+    const trimmedName = form.name.trim();
+    const trimmedEmail = form.email.trim();
+    if (!trimmedName || !trimmedEmail || !form.password) {
+      setError(t('auth.fillAllFields', { defaultValue: 'Please fill in all required fields' }));
+      return;
+    }
+    if (form.password.length < 6) {
+      setError(t('auth.passwordTooShort', { defaultValue: 'Password must be at least 6 characters' }));
+      return;
+    }
     if (form.password !== form.confirmPassword) {
       setError(t('auth.passwordMismatch', { defaultValue: 'Passwords do not match' }));
       return;
@@ -90,8 +100,8 @@ const SignupScreen = ({ navigation }) => {
     setError('');
     try {
       const res = await signupUser({
-        name: form.name,
-        email: form.email,
+        name: trimmedName,
+        email: trimmedEmail,
         password: form.password,
         preferredLanguage: form.preferredLanguage
       });
@@ -139,7 +149,7 @@ const SignupScreen = ({ navigation }) => {
 
            <View style={styles.inputWrapper}>
               <Mail size={18} color="rgba(255,255,255,0.4)" />
-              <TextInput style={styles.input} placeholder={t('auth.fields.email')} placeholderTextColor="rgba(255,255,255,0.3)" value={form.email} onChangeText={v => setForm({...form, email: v})} keyboardType="email-address" />
+              <TextInput style={styles.input} placeholder={t('auth.fields.email')} placeholderTextColor="rgba(255,255,255,0.3)" value={form.email} onChangeText={v => setForm({...form, email: v})} keyboardType="email-address" autoCapitalize="none" autoCorrect={false} />
            </View>
 
            <View style={styles.inputWrapper}>
