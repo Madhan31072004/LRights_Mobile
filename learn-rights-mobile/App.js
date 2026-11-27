@@ -96,20 +96,17 @@ const MainTabs = () => {
   );
 };
 
-// Global Scroll Fix for Web
+// Global Scroll Fix for Web - keep root locked so ScrollView handles scrolling without page-level scrollbar jitter
 if (Platform.OS === 'web') {
   const style = document.createElement('style');
   style.textContent = `
-    html, body, #root, [data-contents="true"] {
-      overflow: auto !important;
+    html, body, #root {
+      overflow: hidden !important;
       height: 100% !important;
-      overscroll-behavior: contain;
+      overscroll-behavior: none;
     }
-    /* Pointer event restrictions removed to fix TextInput interaction issues on web */
   `;
   document.head.append(style);
-
-  /* Focus trap resolution removed to prevent blocking genuine inputs in Modals */
 }
 
 const Navigation = () => {

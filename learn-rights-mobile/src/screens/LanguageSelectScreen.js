@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { StyleSheet, View, Text, Pressable, ScrollView, Dimensions, ActivityIndicator } from 'react-native';
+import { StyleSheet, View, Text, Pressable, ScrollView, Dimensions, ActivityIndicator, Platform } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import Animated, { FadeInUp, ZoomIn } from 'react-native-reanimated';
 import { Globe, Check } from 'lucide-react-native';
@@ -42,7 +42,7 @@ const LanguageSelectScreen = ({ navigation }) => {
         contentContainerStyle={styles.scrollContent} 
         showsVerticalScrollIndicator={false}
       >
-        <Animated.View entering={FadeInUp.delay(200)} style={styles.header}>
+        <Animated.View entering={Platform.OS === 'web' ? undefined : FadeInUp.delay(200)} style={styles.header}>
           <View style={styles.iconContainer}>
             <Globe color="#7c3aed" size={40} />
           </View>
@@ -54,7 +54,7 @@ const LanguageSelectScreen = ({ navigation }) => {
           {LANGUAGES.map((lang, index) => (
             <Animated.View 
               key={lang.code} 
-              entering={ZoomIn.delay(300 + index * 50)}
+              entering={Platform.OS === 'web' ? undefined : ZoomIn.delay(300 + index * 50)}
               style={styles.cardWrapper}
             >
               <Pressable 
@@ -93,7 +93,7 @@ const LanguageSelectScreen = ({ navigation }) => {
 };
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#0f172a' },
+  container: { flex: 1, backgroundColor: '#0f172a', overflow: 'hidden' },
   background: { ...StyleSheet.absoluteFillObject },
   bgShape: { position: 'absolute', width: 300, height: 300, borderRadius: 150, opacity: 0.15 },
   scrollContent: { paddingHorizontal: 20, paddingTop: 80, paddingBottom: 100 },

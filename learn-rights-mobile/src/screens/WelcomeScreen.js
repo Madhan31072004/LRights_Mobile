@@ -38,6 +38,7 @@ const isWeb = Platform.OS === 'web';
 const FloatingIcon = React.memo(({ Icon, top, left, delay }) => {
   const float = useSharedValue(0);
   useEffect(() => {
+    if (isWeb) return;
     float.value = withDelay(
       delay,
       withRepeat(withTiming(1, { duration: 2500 }), -1, true)
@@ -45,11 +46,11 @@ const FloatingIcon = React.memo(({ Icon, top, left, delay }) => {
   }, [delay, float]);
   const style = useAnimatedStyle(() => ({
     transform: [{ translateY: interpolate(float.value, [0, 1], [0, -16]) }],
-    opacity: interpolate(float.value, [0, 1], [0.1, 0.28])
+    opacity: interpolate(float.value, [0, 1], [0.15, 0.28])
   }));
   return (
     <Animated.View
-      style={[styles.floatingIcon, { top, left }, style]}
+      style={[styles.floatingIcon, { top, left }, isWeb ? { opacity: 0.18 } : style]}
       pointerEvents="none"
     >
       <Icon size={24} color="white" />
@@ -215,7 +216,7 @@ const WelcomeScreen = ({ navigation }) => {
 };
 
 const styles = StyleSheet.create({
-  container: { flex: 1 },
+  container: { flex: 1, overflow: 'hidden' },
   background: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 },
   floatingIcon: { position: 'absolute', opacity: 0.2 },
   content: { flex: 1, paddingHorizontal: 30, justifyContent: 'space-between', paddingVertical: isWeb ? 30 : height * 0.05 },
